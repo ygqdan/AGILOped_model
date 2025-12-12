@@ -1,0 +1,28 @@
+<launch>
+  <!-- Variant maps to robots/<variant>.xacro -->
+  <arg name="robot_variant" default="nimbro_new" />
+
+  <!-- Visualization helpers -->
+  <arg name="gui" default="true" />
+  <arg name="rviz" default="true" />
+
+  <!-- Generate robot_description via xacro -->
+  <include file="$(find nimbro_op_model)/launch/model.launch">
+    <arg name="robot_variant" value="$(arg robot_variant)" />
+  </include>
+
+  <!-- Publish TF from robot_description and joint states -->
+  <node pkg="robot_state_publisher" type="robot_state_publisher" name="robot_state_publisher" output="screen" />
+
+  <group if="$(arg gui)">
+    <node pkg="joint_state_publisher_gui" type="joint_state_publisher_gui" name="joint_state_publisher_gui" output="screen" />
+  </group>
+
+  <group unless="$(arg gui)">
+    <node pkg="joint_state_publisher" type="joint_state_publisher" name="joint_state_publisher" output="screen" />
+  </group>
+
+  <group if="$(arg rviz)">
+    <node pkg="rviz" type="rviz" name="rviz" output="screen" />
+  </group>
+</launch>
